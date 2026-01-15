@@ -1,0 +1,178 @@
+name: "Tarea / Evento"
+description: "Plantilla general para tareas, hallazgos o eventos (security, ops, maintenance, compliance, etc.). Si hay datos sensibles, NO los pegues aquí: sigue el procedimiento privado de tu organización."
+title: "[TASK] Breve descripción"
+labels:
+  - task
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar esta tarea/evento. Rellena lo que puedas; si no sabes algo, escribe "No sé" o "No aplica".
+        IMPORTANTE: Si detectaste credenciales/secrets u otra información sensible, NO las pegues en este issue. Indica sólo que existen y sigue el canal privado de seguridad de tu organización (ej. SECURITY.md, email a security@, o el flujo interno).
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Categoría (elige la que mejor aplique)
+      description: ¿Qué tipo de evento es esto?
+      options:
+        - Tarea general / mejora
+        - Seguridad / secret exposed
+        - Operaciones / Infra
+        - Cumplimiento / Policy
+        - Calidad / Test
+        - Dependencias / Actualización
+        - Otro
+    validations:
+      required: true
+
+  - type: input
+    id: summary
+    attributes:
+      label: Resumen (1 frase)
+      description: Frase breve que describa el problema o tarea.
+      placeholder: "Ej: Credencial encontrada en src/config.js (necesita rotación)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción detallada
+      description: Explica qué ocurrió, dónde y desde cuándo (evita pegar datos sensibles).
+      placeholder: |
+        Ej:
+        - Qué pasó: Encontré una API key en un archivo de configuración.
+        - Dónde: repo/org/proyecto - ruta/al/archivo (o link)
+        - Desde cuándo: aprox. commit abc123 o fecha
+    validations:
+      required: true
+
+  - type: input
+    id: location
+    attributes:
+      label: Ubicación concreta (archivo, URL, rama, commit)
+      description: Indica archivo(s), rama(s) o commit(s) donde está el evento. No pegues la credencial.
+      placeholder: "Ej: src/config.js · rama: feature/xyz · commit: abc1234"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: exposure
+    attributes:
+      label: ¿Exposición pública?
+      description: ¿El repositorio/archivo es público o accesible externamente?
+      options:
+        - Sí, público
+        - No, privado al equipo
+        - No sé / No estoy seguro
+    validations:
+      required: true
+
+  - type: dropdown
+    id: urgency
+    attributes:
+      label: Urgencia / Prioridad
+      options:
+        - Urgente (rotar/mitigar ahora)
+        - Alta (hacer hoy)
+        - Media (esta semana)
+        - Baja (planificable)
+        - No sé
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: immediate_actions
+    attributes:
+      label: Acciones inmediatas sugeridas (marca las que ya realizaste o propones)
+      options:
+        - label: Rotar/invalidar credenciales afectadas (ASAP)
+        - label: Eliminar credenciales del código (commit de limpieza)
+        - label: Limpiar historial git (BFG / git filter-repo) y coordinar push
+        - label: Habilitar secret scanning / alertas
+        - label: Notificar a security/infra / stakeholders
+        - label: Crear ticket de seguimiento con plan de mitigación
+    validations:
+      required: false
+
+  - type: textarea
+    id: actions_taken
+    attributes:
+      label: Acciones ya realizadas
+      description: Describe qué ya hiciste (ej: roté la clave, borré el archivo, etc.). Si no hiciste nada, escribe "No".
+      placeholder: "Ej: Clave rotada en provider X; commit 123abcd que elimina la variable."
+    validations:
+      required: false
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impacto estimado
+      description: ¿A cuántos usuarios/sistemas afecta? ¿Qué servicios podrían verse comprometidos?
+      placeholder: "Ej: Posible acceso a la API de facturación — impacto alto en producción."
+    validations:
+      required: false
+
+  - type: input
+    id: owner
+    attributes:
+      label: Persona o equipo responsable sugerido
+      description: Asigna aquí a quién debería encargarse (equipo o usuario).
+      placeholder: "Ej: @equipo-seguridad o equipo:infra"
+    validations:
+      required: false
+
+  - type: input
+    id: estimate
+    attributes:
+      label: Estimación de esfuerzo (opcional)
+      description: Tiempo estimado para resolver (p.ej. 1h, 1d, 3d).
+      placeholder: "Ej: 2h"
+    validations:
+      required: false
+
+  - type: textarea
+    id: next_steps
+    attributes:
+      label: Pasos siguientes recomendados
+      description: Indica los pasos claros para resolver el evento (rotar, limpiar historial, tests, documentar).
+      placeholder: |
+        Ej:
+        1. Rotar credenciales en provider X.
+        2. Crear commit que elimine la referencia.
+        3. Ejecutar git filter-repo para limpiar historial.
+        4. Habilitar gitleaks en CI y secret scanning.
+        5. Verificar que no queden logs con la clave.
+    validations:
+      required: false
+
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Evidencia / enlaces / logs
+      description: Añade links o describe dónde están los artefactos. NO pegues secretos.
+      placeholder: "Ej: Link a log en S3: s3://bucket/path (acceso interno)"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: collaboration
+    attributes:
+      label: ¿Puedes ayudar con la solución?
+      options:
+        - label: Puedo colaborar escribiendo el fix / PR
+        - label: Puedo revisar un borrador o plan
+        - label: Sólo reporto, no puedo ayudar más
+    validations:
+      required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notas adicionales
+      description: Cualquier contexto o mitigación temporal.
+      placeholder: "Ej: Usuario x preguntó en Slack; ocurría en la versión v1.2.3"
+    validations:
+      required: false
