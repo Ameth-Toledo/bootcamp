@@ -1,0 +1,101 @@
+name: "Reporte de bug"
+description: "Usa esta plantilla para reportar errores de forma sencilla."
+title: "[BUG] Título breve y claro"
+labels:
+  - bug
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar un bug. Por favor completa los campos con el mayor detalle posible.
+        Si no sabes un dato, puedes dejarlo en "No sé" o vacío.
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Comprobaciones previas
+      description: Marca lo que ya verificaste antes de reportar.
+      options:
+        - label: Busqué si este bug ya fue reportado
+          required: true
+        - label: Estoy usando la versión más reciente (si aplica)
+
+  - type: input
+    id: summary
+    attributes:
+      label: Resumen del problema
+      description: Describe el problema en una sola frase.
+      placeholder: "Ej: Al guardar un perfil, la app se cierra inesperadamente."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      description: Escribe los pasos exactos para ver el error.
+      placeholder: |
+        1. Ir a Configuración > Perfil
+        2. Cambiar el nombre
+        3. Presionar "Guardar"
+        4. Se cierra la app
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado
+      placeholder: "Ej: El perfil debería guardarse y mostrarse un mensaje de éxito."
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Resultado actual
+      placeholder: "Ej: La app se cierra y no se guardan los cambios."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severidad (impacto)
+      description: ¿Qué tanto afecta el trabajo o a los usuarios?
+      options:
+        - Bloqueante (impide continuar)
+        - Alta
+        - Media
+        - Baja
+        - No sé
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Versión / Entorno
+      description: Versión de la app o servicio y el entorno donde ocurre.
+      placeholder: "v1.2.3 · Web · Android 14 · iOS 17 · Chrome 121 · Staging/Producción"
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidencia (capturas, videos o logs)
+      description: Adjunta imágenes o pega logs si los tienes.
+      placeholder: "Arrastra imágenes aquí o pega los logs relevantes."
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notas adicionales
+      placeholder: "Contexto extra, hipótesis, frecuencia, usuarios afectados, etc."
+
+  - type: checkboxes
+    id: willingness
+    attributes:
+      label: Colaboración
+      options:
+        - label: Puedo ayudar con más información o pruebas si es necesario

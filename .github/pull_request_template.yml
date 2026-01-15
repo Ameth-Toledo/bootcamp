@@ -1,0 +1,75 @@
+<!--
+Guía rápida:
+- Rellena lo que sepas. Si no sabes, escribe "No sé" o "No aplica".
+- Mantén el lenguaje simple. Prioriza claridad sobre tecnicismos.
+- Si puedes, añade 1–2 capturas o un video corto.
+
+Sugerencia de título (fuera de este texto): [Fix] / [Feat] / [Chore] – Frase breve
+Ej: [Fix] Evitar crash al guardar perfil sin foto
+-->
+
+## Resumen (1 frase)
+<!-- ¿Qué resuelve este PR en palabras simples? -->
+Ej: Al guardar un perfil sin foto, la app ya no se cierra.
+
+## Tipo de cambio
+<!-- Marca una opción -->
+- [ ] Fix (corrección de bug)
+- [ ] Feat (nueva funcionalidad)
+- [ ] Refactor (cambios internos sin cambiar comportamiento)
+- [ ] Docs (documentación)
+- [ ] Chore/CI (configuración, dependencias, pipeline)
+- [ ] Perf (mejora de rendimiento)
+- [ ] Test (tests)
+- [ ] No sé
+
+## Contexto / Problema
+<!-- ¿Qué pasaba antes? ¿Por qué era un problema? -->
+Ej: Al presionar "Guardar" sin foto, se lanzaba una excepción y la app se cerraba.
+
+## Solución propuesta
+<!-- Explica qué hiciste en términos simples. Si ayuda, usa Antes / Después. -->
+- Antes: Al guardar sin foto, se intentaba procesar `null`.
+- Después: Se valida el valor y se usa una imagen por defecto.
+
+## Cómo probarlo (pasos)
+<!-- Pasos concretos para que cualquiera pueda validar -->
+1) Ir a Configuración > Perfil
+2) Dejar la foto vacía
+3) Presionar "Guardar"
+4) Deberías ver un mensaje de éxito (sin cierre de la app)
+
+## Evidencia
+<!-- Adjunta capturas, GIF, video o logs si puedes -->
+- Capturas/GIF: No aplica
+- Logs: No sé
+
+## Impacto / Riesgos
+<!-- ¿Rompe compatibilidad? ¿Requiere migración o cambios en infra? -->
+- Cambios rompientes (breaking): No
+- Migraciones / scripts: No aplica
+- Seguridad / Privacidad: No sé
+
+## Riesgo percibido
+- [ ] Bajo
+- [ ] Medio
+- [ ] Alto
+Motivo (opcional): No sé
+
+## Checklist antes de pedir review
+- [ ] Probé localmente los casos principales
+- [ ] Agregué/actualicé tests o marqué “No aplica”
+- [ ] Pasé linters/formatters (si existen)
+- [ ] Actualicé documentación/README si corresponde
+- [ ] Vinculé issues: closes #___ / refs #___ (si aplica)
+- [ ] Añadí plan de QA o pasos reproducibles
+
+## Notas para quien revisa (opcional)
+<!-- Pistas para el revisor: qué mirar primero, archivos clave, dudas abiertas -->
+- Archivos clave: No sé
+- Dudas: No aplica
+      - label: Baja (cosmético, no afecta uso)
+      - label: Media (afecta funcionalidad, pero hay workaround)
+      - label: Alta (bloquea uso normal o causa pérdida de datos)
+    validations:
+      required: true
