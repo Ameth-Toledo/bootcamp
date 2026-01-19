@@ -182,4 +182,3 @@ INSERT INTO file_index (song_id, file_path, mp3_data, note) VALUES
 (1, '/uploads/test_song.mp3', NULL, 'stored on filesystem'),
 (2, NULL, FROM_BASE64('U29tZUF1ZGlvSW5JbmRleA=='), 'stored directly in index');
 
-
