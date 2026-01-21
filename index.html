@@ -259,8 +259,8 @@
 
       <div class="top-right">
         <div id="login">
-          <input id="u" placeholder="username" value="admin" aria-label="username">
-          <input id="p" placeholder="password" value="1234" type="password" aria-label="password">
+          <input id="u" placeholder="username" aria-label="username">
+          <input id="p" placeholder="password" type="password" aria-label="password">
           <button onclick="doLogin()">Login</button>
           <div id="login-res" style="margin-left:8px;color:var(--muted);font-size:13px"></div>
         </div>
@@ -328,13 +328,25 @@
     function doLogin() {
       const u = document.getElementById('u').value;
       const p = document.getElementById('p').value;
-      if (u === 'admin' && p === '1234') {
-        user_type = 'admin';
-        document.getElementById('login-res').innerText = 'Logged as admin';
-      } else {
-        document.getElementById('login-res').innerText = 'Login failed';
-      }
-      loadBackups();
+      const form = new FormData();
+      form.append('username', u);
+      form.append('password', p);
+      
+      fetch('/api/login', { method: 'POST', body: form })
+        .then(r => r.json())
+        .then(j => {
+          if (j.ok) {
+            user_type = j.user_type || 'guest';
+            document.getElementById('login-res').innerText = 'Logged as ' + user_type;
+            loadBackups();
+          } else {
+            document.getElementById('login-res').innerText = 'Login failed: ' + (j.error || 'invalid credentials');
+          }
+        })
+        .catch(e => {
+          console.error('Login error:', e);
+          document.getElementById('login-res').innerText = 'Login error';
+        });
     }
 
     function loadSongs() {
