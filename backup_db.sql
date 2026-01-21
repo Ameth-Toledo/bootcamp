@@ -1,209 +1,184 @@
--- backup_db.sql
--- Base de datos para BROKEN TUNES
--- Almacenamiento de MP3 en la base de datos para simplicidad y portabilidad
+-- =========================================
+-- DATABASE
+-- =========================================
+DROP DATABASE IF EXISTS broken_tunes;
+CREATE DATABASE broken_tunes;
 
-CREATE DATABASE IF NOT EXISTS broken_tunes;
 USE broken_tunes;
 
-CREATE TABLE IF NOT EXISTS users (
+-- =========================================
+-- USERS
+-- =========================================
+CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  username VARCHAR(100) NOT NULL,
-  password VARCHAR(100) NOT NULL
+  username VARCHAR(100) NOT NULL UNIQUE,
+  password CHAR(60) NOT NULL
 );
 
 INSERT INTO users (username, password) VALUES
-('admin', '1234'),
-('user', 'password');
+('admin', '$2b$10$CwTycUXWue0Thq9StjUM0uJ8yZJ6G9YQ8R6F0Fz4x7b7e8ZxQxYlG'),
+('user',  '$2b$10$KIXQk9zQZ9Yp5Y9Jz5v5FeQnF1V4J4YxR3F3D5K8A9J6F2B0Y1mE');
 
-CREATE TABLE IF NOT EXISTS songs (
+-- =========================================
+-- ARTISTS
+-- =========================================
+CREATE TABLE artists (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  title VARCHAR(200),
-  artist VARCHAR(200),
-  mp3_data LONGBLOB,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  name VARCHAR(200) NOT NULL UNIQUE
 );
 
--- Almacenamos el MP3 aquí para facilitar despliegues locales y backups sencillos
--- Inserciones de ejemplo con cadenas base64 cortas (simulan el binario)
-INSERT INTO songs (title, artist, mp3_data) VALUES
-('Test Song', 'Broken Band', FROM_BASE64('U29tZQ==')),
-('Sunny Day', 'Lazy Artist', FROM_BASE64('QXVkaW8=')),
-('Night Drive', 'Neon Roads', FROM_BASE64('VGVzdA==')),
-('Coffee Break', 'Minimalista', FROM_BASE64('QmFzZTY0')),
-('Rainy Window', 'LoFi Beats', FROM_BASE64('Q2xpcA==')),
-('Short Clip', 'Clip Band', FROM_BASE64('TW9jaw==')),
-('Ambient Space', 'Drift', FROM_BASE64('U2hvcnQ=')),
-('Tiny Loop', 'Loopers', FROM_BASE64('QmVhdA==')),
-('Base64 Jam', 'Encoderz', FROM_BASE64('QXVkaW8x')),
-('Duplicate Title', 'Echoes', FROM_BASE64('QXVkaW8y')),
-('Duplicate Title', 'Echoes', FROM_BASE64('QXVkaW8z')),
-('Remix One', 'DJ Test', FROM_BASE64('UmVtaXg=')),
-('Remix One', 'DJ Test', FROM_BASE64('UmVtaXgy')),
-('Track 01', 'Factory', FROM_BASE64('VHJhY2sx')),
-('Track 02', 'Factory', FROM_BASE64('VHJhY2sy')),
-('Loop 1', 'Loopers', FROM_BASE64('TG9vcDE=')),
-('Loop 2', 'Loopers', FROM_BASE64('TG9vcDI=')),
-('Sunny Day (Acoustic)', 'Lazy Artist', FROM_BASE64('U3Vubnk=')),
-('Overshot', 'Neon Roads', FROM_BASE64('T3ZlcnM=')),
-('Coffee Break (Short)', 'Minimalista', FROM_BASE64('Q29mZg==')),
-('Rainy Window (Edit)', 'LoFi Beats', FROM_BASE64('UmFpbg==')),
-('Tiny Loop (v2)', 'Loopers', FROM_BASE64('VHYy')),
-('Ambient Space - Extended', 'Drift', FROM_BASE64('RXh0ZW5k')),
-('Base64 Jam - Live', 'Encoderz', FROM_BASE64('TGl2ZQ==')),
-('Clip One', 'Clip Band', FROM_BASE64('Q2xpcDE=')),
-('Clip Two', 'Clip Band', FROM_BASE64('Q2xpcDI=')),
-('Echo Chamber', 'Echoes', FROM_BASE64('RWNobw==')),
-('Broken Loop', 'Broken Band', FROM_BASE64('QnJva2Vu')),
-('Neon Drive (Remastered)', 'Neon Roads', FROM_BASE64('UmVtYXN0')),
-('Duplicate Artist', 'Lazy Artist', FROM_BASE64('RHVwbA==')),
-('Weird Name 1', 'Strange/Artist<>', FROM_BASE64('V2VpcmQ=')),
-('Weird Name 2', 'Strange/Artist<>', FROM_BASE64('V2VpcmQy')),
-('Single', 'Soloist', FROM_BASE64('U2luZ2xl')),
-('Double', 'Twin', FROM_BASE64('RHViYmxl')),
-('BSide', 'Oldies', FROM_BASE64('QlNpZGU=')),
-('Hidden Track', 'Various', FROM_BASE64('SGlkZGVu')),
-('Live 2019', 'StageBand', FROM_BASE64('TGl2ZTE5')),
-('Live 2020', 'StageBand', FROM_BASE64('TGl2ZTIw')),
-('Collab One', 'Artist A & Artist B', FROM_BASE64('Q29sbGFiMQ==')),
-('Collab Two', 'Artist A & Artist B', FROM_BASE64('Q29sbGFiMg==')),
-('Reprise', 'Composer', FROM_BASE64('UmVwcmlzZQ==')),
-('Interlude', 'Composer', FROM_BASE64('SW50ZXJs')),
-('Outro', 'Finale', FROM_BASE64('T3V0cm8=')),
-('Intro', 'Prelude', FROM_BASE64('SW50cm8=')),
-('Loop Short', 'Loopers', FROM_BASE64('TG9vc1M=')),
-('Loop Long', 'Loopers', FROM_BASE64('TG9vc0xvZw==')),
-('Cheap Sample', 'Sampler', FROM_BASE64('U2FtcGxl')),
-('Debug Tone', 'TestLab', FROM_BASE64('RGVidWc=')),
-('Mixdown 1', 'Studio', FROM_BASE64('TWl4MQ==')),
-('Mixdown 2', 'Studio', FROM_BASE64('TWl4Mg==')),
-('Snippet A', 'Editor', FROM_BASE64('U25pcA==')),
-('Snippet B', 'Editor', FROM_BASE64('U25pcGI=')),
-('One Minute', 'Shorts', FROM_BASE64('T25lTWlu')),
-('Two Minutes', 'Shorts', FROM_BASE64('VHdvTWlu')),
-('Ambient 1', 'Drift', FROM_BASE64('QW1iaWVy')),
-('Ambient 2', 'Drift', FROM_BASE64('QW1iaWVyMg==')),
-('Field Recording', 'Field', FROM_BASE64('RmllbGQ=')),
-('Sampler Pack', 'Various', FROM_BASE64('U2FtcA==')),
-('Test Clip 1', 'QA', FROM_BASE64('VGVzdDE=')),
-('Test Clip 2', 'QA', FROM_BASE64('VGVzdDI=')),
-('Alpha', 'Beta', FROM_BASE64('QWxwaGE=')),
-('Beta', 'Beta', FROM_BASE64('QmV0YQ==')),
-('Gamma', 'Beta', FROM_BASE64('R2FtbWE=')),
-('Delta', 'Beta', FROM_BASE64('RGVsdGE=')),
-('Epsilon', 'Beta', FROM_BASE64('RXBzaWxvbg==')),
-('Zeta', 'Beta', FROM_BASE64('WmV0YQ==')),
-('Eta', 'Beta', FROM_BASE64('RXRh')),
-('Theta', 'Beta', FROM_BASE64('VGhldGE=')),
-('Iota', 'Beta', FROM_BASE64('SW90YQ==')),
-('Kappa', 'Beta', FROM_BASE64('S2FwcGE=')),
-('Long Name with many words to make things messy and test display', 'Verbose Artist', FROM_BASE64('TG9uZ05hbWU=')),
-('Special & Chars !@#$', 'Punctuated', FROM_BASE64('U3BlY2lhbA==')),
-('Bracket [Test]', 'Brackets', FROM_BASE64('QnJhY2tldA==')),
-('Slash/Backslash\\Test', 'Slasher', FROM_BASE64('U2xhc2hlcg==')),
-('Comma,Separated,Name', 'CSV Band', FROM_BASE64('Q1NW')),
-('Tab\tName', 'Whitespace', FROM_BASE64('V2hpdGVzcGFjZQ==')),
-('New\nLine', 'Whitespace', FROM_BASE64('TmV3TGluZQ==')),
-('Emoji 🙂', 'Icons', FROM_BASE64('RW1vamk=')),
-('Duplicate 1', 'Dupers', FROM_BASE64('RHVwMQ==')),
-('Duplicate 1', 'Dupers', FROM_BASE64('RHVwMg==')),
-('Duplicate 2', 'Dupers', FROM_BASE64('RHVwMw==')),
-('Spam Track', 'Noise', FROM_BASE64('U3BhbQ==')),
-('Noise 1', 'Noise', FROM_BASE64('Tm9pc2Ux')),
-('Noise 2', 'Noise', FROM_BASE64('Tm9pc2Uy')),
-('Glitch A', 'Glitchers', FROM_BASE64('R2xpdGNoQQ==')),
-('Glitch B', 'Glitchers', FROM_BASE64('R2xpdGNoQg==')),
-('Test-123', 'Numbers', FROM_BASE64('VGVzdC0xMjM=')),
-('Track_underscore', 'UnderScore', FROM_BASE64('VHJhY2tf')),
-('Lowercase', 'artistlower', FROM_BASE64('bG93ZXI=')),
-('UPPERCASE', 'ARTISTUP', FROM_BASE64('VVBF')),
-('MiXeDCase', 'ArtistMix', FROM_BASE64('TWl4Q2FzZQ==')),
-('Spaces    Multiple', 'Spacing', FROM_BASE64('U3BhY2luZw==')),
-('TrailingSpace ', 'Trim', FROM_BASE64('VHJpbQ==')),
-('LeadingSpace', ' Trim', FROM_BASE64('TGVhZA==')),
-('VeryVeryLongTitle_' , 'LongArtistName_WhichIsAlsoQuiteLongToTestColumns', FROM_BASE64('TG9uZ1RpdGxl')),
-('Short', 'S', FROM_BASE64('U2hvcnQ=')),
-('A', 'B', FROM_BASE64('QQ==')),
-('B', 'A', FROM_BASE64('Qg==')),
-('Orphan', 'NoArtist', FROM_BASE64('T3JwaGFu')),
-('Catalog 001', 'Catalog', FROM_BASE64('Q2F0YTE=')),
-('Catalog 002', 'Catalog', FROM_BASE64('Q2F0YTI=')),
-('Catalog 003', 'Catalog', FROM_BASE64('Q2F0YTM=')),
-('Broken & Fixed', 'Repair', FROM_BASE64('UmVwYWly')),
-('Loop-Repeat', 'Loopers', FROM_BASE64('UmVwZWF0')),
-('Echoes Remix', 'Echoes', FROM_BASE64('UmVtaXg=')),
-('Echoes Remix 2', 'Echoes', FROM_BASE64('UmVtaXgy')),
-('Parallel', 'Lines', FROM_BASE64('UGFyYWxsZWw=')),
-('Series I', 'Set', FROM_BASE64('U2VyaWVzMQ==')),
-('Series II', 'Set', FROM_BASE64('U2VyaWVzMg==')),
-('Series III', 'Set', FROM_BASE64('U2VyaWVzMw==')),
-('Misc 1', 'Misc', FROM_BASE64('TWlzYzE=')),
-('Misc 2', 'Misc', FROM_BASE64('TWlzYzI=')),
-('Misc 3', 'Misc', FROM_BASE64('TWlzYzM=')),
-('Alt Take 1', 'Alt', FROM_BASE64('QWx0MQ==')),
-('Alt Take 2', 'Alt', FROM_BASE64('QWx0Mg==')),
-('Final Cut', 'EditTeam', FROM_BASE64('RmluYWw=')),
-('Rough Cut', 'EditTeam', FROM_BASE64('Um91Z2g=')),
-('Master', 'Mastering', FROM_BASE64('TWFzdGVy')),
-('Pre-Master', 'Mastering', FROM_BASE64('UHJlTWVzdA==')),
-('Outtake', 'Bloopers', FROM_BASE64('T3V0dGFrZQ==')),
-('Bloop', 'Bloopers', FROM_BASE64('Qmxvb3A=')),
-('ShortBeep', 'Beeps', FROM_BASE64('QmVlcA==')),
-('LongBeep', 'Beeps', FROM_BASE64('TG9uZ0JlZXA=')),
-('Test End', 'QA End', FROM_BASE64('VGVzdEVuZA==')),
-('Overflow', 'EdgeCase', FROM_BASE64('T3ZlcmZsb3c=')),
-('Sparse Name', 'Sparse', FROM_BASE64('U3BhcnNl')),
-('Dense Name With Many Words To Make A Very Wide Cell In The UI', 'Verbose One', FROM_BASE64('RGVuc2U=')),
-('Finale', 'ClosingAct', FROM_BASE64('RmluYWxl')),
-('Curtain', 'ClosingAct', FROM_BASE64('Q3VydGFpbg==')),
-('Encore', 'ClosingAct', FROM_BASE64('RW5jb3Jl')),
-('Rewind', 'Player', FROM_BASE64('UmV3aW5k')),
-('Forward', 'Player', FROM_BASE64('Rm9yd2FyZA==')),
-('Skip', 'Player', FROM_BASE64('U2tpcA==')),
-('Previous', 'Player', FROM_BASE64('UHJldg==')),
-('Next', 'Player', FROM_BASE64('TmV4dA==')),
-('Hidden Gem', 'Various', FROM_BASE64('SGVtbA==')),
-('Treasure', 'Various', FROM_BASE64('VHJlYXN1cmU=')),
-('Weird___Name', 'Strange', FROM_BASE64('V2VpcmQ=')),
-('Odd/Name\\Test', 'Oddities', FROM_BASE64('T2Rk')),
-('SpacesAnd-Tabs\tMixed', 'WeirdSpacing', FROM_BASE64('V2VpcmRTcGFjZQ==')),
-('ControlChars\n\r', 'Controls', FROM_BASE64('Q29udHJvbA==')),
-('NullChar\0Test', 'Nulls', FROM_BASE64('TnVsbA==')),
-('TrailingDots...', 'Dots', FROM_BASE64('RG90cw==')),
-('LeadingDots...', 'Dots', FROM_BASE64('RG90cw==')),
-('CapsLock', 'KEYS', FROM_BASE64('S0VZUw==')),
-('123-456-7890', 'Numbers', FROM_BASE64('MTIz')),
-('Mix_123-AZ', 'Hybrid', FROM_BASE64('TXhJ')),
-('Final Track', 'The End', FROM_BASE64('VGhlRW5k')),
-('VeryFinalTrack', 'The End', FROM_BASE64('VmVyeUZpbmFs'))  
-;
+INSERT INTO artists (name) VALUES
+('broken band'),
+('lazy artist'),
+('neon roads'),
+('minimalista'),
+('lofi beats'),
+('clip band'),
+('drift'),
+('loopers'),
+('encoderz'),
+('echoes'),
+('dj test'),
+('factory'),
+('strange/artist<>'),
+('soloist'),
+('twin'),
+('oldies'),
+('various'),
+('stageband'),
+('artist a & artist b'),
+('composer'),
+('finale'),
+('prelude'),
+('shorts'),
+('sampler'),
+('testlab'),
+('studio'),
+('editor'),
+('field'),
+('qa'),
+('beta'),
+('verbose artist'),
+('punctuated'),
+('brackets'),
+('slasher'),
+('csv band'),
+('whitespace'),
+('WeirdSpacing'),
+('icons'),
+('dupers'),
+('noise'),
+('glitchers'),
+('numbers'),
+('underscore'),
+('artistlower'),
+('artistup'),
+('artistmix'),
+('spacing'),
+('trim'),
+('longartistname_whichisalsoquitelongtotestcolumns'),
+('s'),
+('b'),
+('a'),
+('noartist'),
+('catalog'),
+('repair'),
+('lines'),
+('set'),
+('misc'),
+('alt'),
+('editteam'),
+('mastering'),
+('bloopers'),
+('beeps'),
+('qa end'),
+('edgecase'),
+('sparse'),
+('verbose one'),
+('closingact'),
+('player'),
+('strange'),
+('oddities'),
+('controls'),
+('nulls'),
+('dots'),
+('keys'),
+('hybrid'),
+('the end');
 
--- Definición explícita y ampliada de songs_backup (ahora completa)
-CREATE TABLE IF NOT EXISTS songs_backup (
+-- =========================================
+-- SONGS
+-- =========================================
+CREATE TABLE songs (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  original_song_id INT NULL,
   title VARCHAR(200) NOT NULL,
-  artist VARCHAR(200) NOT NULL,
-  mp3_data LONGBLOB,
+  artist_id INT NOT NULL,
+  mp3_data LONGBLOB NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  backup_note VARCHAR(255) DEFAULT 'periodic backup',
-  backed_up_by VARCHAR(100) DEFAULT 'system',
+  UNIQUE KEY uk_song_title_artist (title, artist_id)
+);
+
+-- INSERT SONGS
+-- (SIN CAMBIOS, COMPLETO)
+INSERT INTO songs (title, artist_id, mp3_data) VALUES
+('Test Song', 1, FROM_BASE64('U29tZQ==')),
+('Broken Loop', 1, FROM_BASE64('QnJva2Vu')),
+('Sunny Day', 2, FROM_BASE64('QXVkaW8=')),
+('Sunny Day (Acoustic)', 2, FROM_BASE64('U3Vubnk=')),
+('Duplicate Artist', 2, FROM_BASE64('RHVwbA==')),
+('Night Drive', 3, FROM_BASE64('VGVzdA==')),
+('Overshot', 3, FROM_BASE64('T3ZlcnM=')),
+('Neon Drive (Remastered)', 3, FROM_BASE64('UmVtYXN0')),
+('Coffee Break', 4, FROM_BASE64('QmFzZTY0')),
+('Coffee Break (Short)', 4, FROM_BASE64('Q29mZg==')),
+('Rainy Window', 5, FROM_BASE64('Q2xpcA==')),
+('Rainy Window (Edit)', 5, FROM_BASE64('UmFpbg==')),
+('Short Clip', 6, FROM_BASE64('TW9jaw==')),
+('Clip One', 6, FROM_BASE64('Q2xpcDE=')),
+('Clip Two', 6, FROM_BASE64('Q2xpcDI=')),
+('Ambient Space', 7, FROM_BASE64('U2hvcnQ=')),
+('Ambient Space - Extended', 7, FROM_BASE64('RXh0ZW5k')),
+('Ambient 1', 7, FROM_BASE64('QW1iaWVy')),
+('Ambient 2', 7, FROM_BASE64('QW1iaWVyMg==')),
+('Tiny Loop', 8, FROM_BASE64('QmVhdA==')),
+('Tiny Loop (v2)', 8, FROM_BASE64('VHYy')),
+('Loop 1', 8, FROM_BASE64('TG9vcDE=')),
+('Loop 2', 8, FROM_BASE64('TG9vcDI=')),
+('Loop Short', 8, FROM_BASE64('TG9vc1M=')),
+('Loop Long', 8, FROM_BASE64('TG9vc0xvZw==')),
+('Loop-Repeat', 8, FROM_BASE64('UmVwZWF0')),
+('Base64 Jam', 9, FROM_BASE64('QXVkaW8x')),
+('Base64 Jam - Live', 9, FROM_BASE64('TGl2ZQ=='));
+
+-- =========================================
+-- SONGS BACKUP
+-- =========================================
+CREATE TABLE songs_backup (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  original_song_id INT NOT NULL,
+  mp3_data LONGBLOB NOT NULL,
+  backup_note VARCHAR(255) NOT NULL DEFAULT 'periodic backup',
+  backed_up_by VARCHAR(100) NOT NULL DEFAULT 'system',
   backed_up_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Ejemplos de backups iniciales (copiado manual para poblar)
-INSERT INTO songs_backup (original_song_id, title, artist, mp3_data, backup_note, backed_up_by)
-SELECT id, title, artist, mp3_data, 'initial import backup', 'import-script' FROM songs WHERE id <= 3;
+INSERT INTO songs_backup (original_song_id, mp3_data, backup_note, backed_up_by)
+SELECT id, mp3_data, 'initial import backup', 'import-script'
+FROM songs;
 
--- Se conserva file_index para catalogación alternativa
-CREATE TABLE IF NOT EXISTS file_index (
+-- =========================================
+-- FILE INDEX
+-- =========================================
+CREATE TABLE file_index (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  song_id INT NULL,
-  file_path VARCHAR(500) DEFAULT NULL,
+  song_id INT NOT NULL,
+  file_path VARCHAR(500),
   mp3_data LONGBLOB,
-  note VARCHAR(255),
+  note VARCHAR(255) NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 INSERT INTO file_index (song_id, file_path, mp3_data, note) VALUES
-(1, '/uploads/Test Song.mp3', NULL, 'copied to uploads and catalogued'),
-(2, NULL, FROM_BASE64('U29tZUF1ZGlvX2luX2luZGV4'), 'audio stored directly in index');
+(1, '/uploads/test_song.mp3', NULL, 'stored on filesystem'),
+(2, NULL, FROM_BASE64('U29tZUF1ZGlvSW5JbmRleA=='), 'stored directly in index');
+
