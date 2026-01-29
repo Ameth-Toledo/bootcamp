@@ -1,16 +1,15 @@
-# app.py
-# Servidor Flask para BROKEN TUNES (implementación monolítica)
 from flask import Flask, jsonify, Response, send_from_directory, request, abort
 import mysql.connector
 import time
+import bcrypt
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 
-# Configuración de base de datos (entorno local)
+
 DB_CONFIG = {
     'host': '127.0.0.1',
     'user': 'root',
-    'password': '',   # credenciales locales por defecto
+    'password': '', 
     'database': 'broken_tunes'
 }
 
@@ -139,13 +138,17 @@ def api_login():
     conn = get_db()
     cur = conn.cursor()
     try:
-        cur.execute("SELECT id, username, user_type FROM users WHERE username = %s AND password = %s", (username, password))
+        cur.execute("SELECT id, username, user_type, password FROM users WHERE username = %s", (username,))
         row = cur.fetchone()
         cur.close()
         conn.close()
         
         if row:
-            return jsonify({'ok': True, 'user_type': row[2] or 'guest', 'username': row[1]})
+            # Verify password using bcrypt
+            stored_hash = row[3].encode('utf-8')
+            password_bytes = password.encode('utf-8')
+            if bcrypt.checkpw(password_bytes, stored_hash):
+                return jsonify({'ok': True, 'user_type': row[2] or 'guest', 'username': row[1]})
         return jsonify({'ok': False, 'error': 'invalid credentials'}), 401
     except Exception as e:
         cur.close()
@@ -160,12 +163,16 @@ def login():
     conn = get_db()
     cur = conn.cursor()
     try:
-        cur.execute("SELECT id FROM users WHERE username = %s AND password = %s", (username, password))
+        cur.execute("SELECT id, password FROM users WHERE username = %s", (username,))
         row = cur.fetchone()
         cur.close()
         conn.close()
         if row:
-            return jsonify({'ok': True, 'username': username})
+            # Verify password using bcrypt
+            stored_hash = row[1].encode('utf-8')
+            password_bytes = password.encode('utf-8')
+            if bcrypt.checkpw(password_bytes, stored_hash):
+                return jsonify({'ok': True, 'username': username})
         return jsonify({'ok': False}), 401
     except Exception as e:
         cur.close()
