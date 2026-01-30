@@ -1,0 +1,100 @@
+name: "Documentación"
+description: "Solicita nueva documentación o reporta que algo no está claro."
+title: "[DOCS] Título breve y claro"
+labels: 
+  - documentation
+assignees:  []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por ayudarnos a mejorar la documentación. 
+        Completa lo que puedas.  Si algo no aplica, escribe "No aplica" o déjalo vacío.
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: Tipo de solicitud
+      description: ¿Qué necesitas? 
+      options:
+        - Algo no está claro (mejorar explicación)
+        - Falta documentación (crear nueva)
+        - Documentación desactualizada (actualizar)
+        - Error o typo en la documentación
+        - Ejemplo faltante o que no funciona
+        - No sé
+    validations:
+      required: true
+
+  - type: input
+    id:  page
+    attributes:
+      label:  Página o sección afectada
+      description: Nombre del archivo, link o sección del README/Wiki. 
+      placeholder: "Ej: README.md sección 'Instalación' o docs/api/autenticacion.md"
+    validations:
+      required:  true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label:  ¿Qué no está claro o qué falta?
+      description:  Explica el problema en lenguaje sencillo.
+      placeholder: |
+        Ej: En la sección "Instalación" no dice cómo configurar las variables de entorno.
+        O:  El ejemplo de autenticación da error 401, no funciona. 
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label:  ¿Qué esperabas encontrar?
+      description: Describe qué información te habría ayudado. 
+      placeholder: |
+        Ej: Una lista de las variables de entorno obligatorias con ejemplos. 
+        O: Un ejemplo completo de cómo hacer login con token.
+    validations:
+      required: false
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label:  Sugerencia (opcional)
+      description: Si tienes una propuesta de texto, ejemplo o estructura, compártela aquí.
+      placeholder: |
+        Ej: Agregar una sección "Variables de entorno" con: 
+        - API_KEY=tu_clave
+        - DB_URL=postgres://...
+    validations:
+      required: false
+
+  - type: dropdown
+    id: audience
+    attributes:
+      label:  ¿Para quién es esta documentación? 
+      description: ¿Quién la va a leer principalmente?
+      options:
+        - Principiantes / nuevos usuarios
+        - Desarrolladores del proyecto
+        - Usuarios avanzados / API
+        - DevOps / Infraestructura
+        - Todos
+        - No sé
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: willingness
+    attributes:
+      label:  Colaboración
+      options:
+        - label: Puedo ayudar a escribir o mejorar esta documentación
+        - label: Puedo revisar un borrador si alguien más lo escribe
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notas adicionales
+      description: Cualquier contexto extra que ayude. 
+      placeholder: "Ej: Varios usuarios nuevos han preguntado lo mismo en Discord."
