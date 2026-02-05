@@ -82,7 +82,7 @@ def api_backup_song(song_id):
     except Exception:
         mp3_bytes = mp3_blob
     # Insertar en songs_backup
-    insert_q = ("INSERT INTO songs_backup (original_song_id, title, artist, mp3_data, backup_note, backed_up_by, backed_up_at) "
+    insert_q = ("INSERT INTO songs_backup (original_song_id, title, artist_id, mp3_data, backup_note, backed_up_by, backed_up_at) "
                 "VALUES (%s, %s, %s, %s, %s, %s, NOW())")
     cur.execute(insert_q, (original_id, title,
                 artist, mp3_bytes, note, backed_by))
@@ -121,7 +121,7 @@ def play_backup(backup_id):
     conn = get_db()
     cur = conn.cursor()
     cur.execute(
-        "SELECT id, title, artist, mp3_data FROM songs_backup WHERE id = %s", (backup_id,))
+        "SELECT id, title, artist_id, mp3_data FROM songs_backup WHERE id = %s", (backup_id,))
     row = cur.fetchone()
     if not row:
         cur.close()
