@@ -1,45 +1,49 @@
-# app.py
-# Servidor Flask para BROKEN TUNES (implementación monolítica)
 from flask import Flask, jsonify, Response, send_from_directory, request, abort
 import mysql.connector
+import os
 import time
+import bcrypt
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 
-# Configuración de base de datos (entorno local)
+
 DB_CONFIG = {
-    'host': '127.0.0.1',
-    'user': 'root',
-    'password': '',   # credenciales locales por defecto
-    'database': 'broken_tunes'
+    'host': os.getenv('DB_HOST'),
+    'user': os.getenv('DB_USER'),
+    'password': os.getenv('DB_PASS'),
+    'database': os.getenv('DB_NAME')
 }
+
 
 def get_db():
     conn = mysql.connector.connect(**DB_CONFIG)
     return conn
 
+
 @app.route('/')
 def index():
     return send_from_directory('.', 'index.html')
+
 
 @app.route('/api/songs')
 def api_songs():
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("SELECT id, title, artist FROM songs")
+    cur.execute("SELECT id, title, artist_id FROM songs")
     rows = cur.fetchall()
     result = []
     for r in rows:
-        result.append({'id': r[0], 'title': r[1], 'artist': r[2]})
+        result.append({'id': r[0], 'title': r[1], 'artist_id': r[2]})
     cur.close()
     conn.close()
     return jsonify(result)
+
 
 @app.route('/api/songs_backup')
 def api_songs_backup():
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("SELECT id, original_song_id, title, artist, backup_note, backed_up_by, backed_up_at FROM songs_backup ORDER BY backed_up_at DESC")
+    cur.execute("SELECT id, original_song_id, title, artist_id, backup_note, backed_up_by, backed_up_at FROM songs_backup ORDER BY backed_up_at DESC")
     rows = cur.fetchall()
     out = []
     for r in rows:
@@ -56,6 +60,7 @@ def api_songs_backup():
     conn.close()
     return jsonify(out)
 
+
 @app.route('/api/backup/<int:song_id>', methods=['POST'])
 def api_backup_song(song_id):
     # Crear una copia en songs_backup de la canción indicada
@@ -64,7 +69,8 @@ def api_backup_song(song_id):
     conn = get_db()
     cur = conn.cursor()
     # Obtener la canción original
-    cur.execute("SELECT id, title, artist, mp3_data FROM songs WHERE id = %s", (song_id,))
+    cur.execute(
+        "SELECT id, title, artist_id, mp3_data FROM songs WHERE id = %s", (song_id,))
     row = cur.fetchone()
     if not row:
         cur.close()
@@ -78,12 +84,14 @@ def api_backup_song(song_id):
     # Insertar en songs_backup
     insert_q = ("INSERT INTO songs_backup (original_song_id, title, artist, mp3_data, backup_note, backed_up_by, backed_up_at) "
                 "VALUES (%s, %s, %s, %s, %s, %s, NOW())")
-    cur.execute(insert_q, (original_id, title, artist, mp3_bytes, note, backed_by))
+    cur.execute(insert_q, (original_id, title,
+                artist, mp3_bytes, note, backed_by))
     conn.commit()
     backup_id = cur.lastrowid
     cur.close()
     conn.close()
     return jsonify({'ok': True, 'backup_id': backup_id})
+
 
 @app.route('/play/<id>')
 def play_song(id):
@@ -107,11 +115,13 @@ def play_song(id):
     return Response(data, mimetype='audio/mpeg',
                     headers={"Content-Disposition": "inline; filename=\"%s.mp3\"" % row[1]})
 
+
 @app.route('/play_backup/<int:backup_id>')
 def play_backup(backup_id):
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("SELECT id, title, artist, mp3_data FROM songs_backup WHERE id = %s", (backup_id,))
+    cur.execute(
+        "SELECT id, title, artist, mp3_data FROM songs_backup WHERE id = %s", (backup_id,))
     row = cur.fetchone()
     if not row:
         cur.close()
@@ -126,19 +136,59 @@ def play_backup(backup_id):
     return Response(data, mimetype='audio/mpeg',
                     headers={"Content-Disposition": "inline; filename=\"%s_backup.mp3\"" % row[1]})
 
-@app.route('/login', methods=['POST'])
-def login():
-    username = request.form.get('username', '')
-    password = request.form.get('password', '')
+
+@app.route('/api/login', methods=['POST'])
+def api_login():
+    username = request.form.get('username', '').strip()
+    password = request.form.get('password', '').strip()
+
+    if not username or not password:
+        return jsonify({'ok': False, 'error': 'missing credentials'}), 400
+
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("SELECT id FROM users WHERE username = %s AND password = %s", (username, password))
-    row = cur.fetchone()
-    cur.close()
-    conn.close()
-    if row:
-        return jsonify({'ok': True, 'username': username})
-    return jsonify({'ok': False}), 401
+    try:
+        cur.execute(
+            "SELECT id, username, user_type, password FROM users WHERE username = %s", (username,))
+        row = cur.fetchone()
+        cur.close()
+        conn.close()
+
+        if row:
+            # Comparación directa de texto plano
+            stored_password = row[3]
+            if password == stored_password:
+                return jsonify({'ok': True, 'user_type': row[2] or 'guest', 'username': row[1]})
+        return jsonify({'ok': False, 'error': 'invalid credentials'}), 401
+    except Exception as e:
+        cur.close()
+        conn.close()
+        return jsonify({'ok': False, 'error': 'authentication error'}), 500
+
+
+@app.route('/login', methods=['POST'])
+def login():
+    username = request.form.get('username', '').strip()
+    password = request.form.get('password', '').strip()
+    conn = get_db()
+    cur = conn.cursor()
+    try:
+        cur.execute(
+            "SELECT id, password FROM users WHERE username = %s", (username,))
+        row = cur.fetchone()
+        cur.close()
+        conn.close()
+        if row:
+            # Comparación directa de texto plano
+            stored_password = row[1]
+            if password == stored_password:
+                return jsonify({'ok': True, 'username': username})
+        return jsonify({'ok': False}), 401
+    except Exception as e:
+        cur.close()
+        conn.close()
+        return jsonify({'ok': False}), 500
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
