@@ -1,17 +1,17 @@
-# app.py
-# Servidor Flask para BROKEN TUNES (implementación monolítica)
 from flask import Flask, jsonify, Response, send_from_directory, request, abort
 import mysql.connector
+import os
 import time
+import bcrypt
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 
-# Configuración de base de datos (entorno local)
+
 DB_CONFIG = {
-    'host': '127.0.0.1',
-    'user': 'root',
-    'password': '',   # credenciales locales por defecto
-    'database': 'broken_tunes'
+    'host': os.getenv('DB_HOST'),
+    'user': os.getenv('DB_USER'),
+    'password': os.getenv('DB_PASS'),
+    'database': os.getenv('DB_NAME')
 }
 
 def get_db():
@@ -126,19 +126,59 @@ def play_backup(backup_id):
     return Response(data, mimetype='audio/mpeg',
                     headers={"Content-Disposition": "inline; filename=\"%s_backup.mp3\"" % row[1]})
 
-@app.route('/login', methods=['POST'])
-def login():
-    username = request.form.get('username', '')
-    password = request.form.get('password', '')
+
+
+@app.route('/api/login', methods=['POST'])
+def api_login():
+    username = request.form.get('username', '').strip()
+    password = request.form.get('password', '').strip()
+    
+    if not username or not password:
+        return jsonify({'ok': False, 'error': 'missing credentials'}), 400
+    
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("SELECT id FROM users WHERE username = %s AND password = %s", (username, password))
-    row = cur.fetchone()
-    cur.close()
-    conn.close()
-    if row:
-        return jsonify({'ok': True, 'username': username})
-    return jsonify({'ok': False}), 401
+    try:
+        cur.execute("SELECT id, username, user_type, password FROM users WHERE username = %s", (username,))
+        row = cur.fetchone()
+        cur.close()
+        conn.close()
+        
+        if row:
+            # Verify password using bcrypt
+            stored_hash = row[3].encode('utf-8')
+            password_bytes = password.encode('utf-8')
+            if bcrypt.checkpw(password_bytes, stored_hash):
+                return jsonify({'ok': True, 'user_type': row[2] or 'guest', 'username': row[1]})
+        return jsonify({'ok': False, 'error': 'invalid credentials'}), 401
+    except Exception as e:
+        cur.close()
+        conn.close()
+        return jsonify({'ok': False, 'error': 'authentication error'}), 500
+
+
+@app.route('/login', methods=['POST'])
+def login():
+    username = request.form.get('username', '').strip()
+    password = request.form.get('password', '').strip()
+    conn = get_db()
+    cur = conn.cursor()
+    try:
+        cur.execute("SELECT id, password FROM users WHERE username = %s", (username,))
+        row = cur.fetchone()
+        cur.close()
+        conn.close()
+        if row:
+            # Verify password using bcrypt
+            stored_hash = row[1].encode('utf-8')
+            password_bytes = password.encode('utf-8')
+            if bcrypt.checkpw(password_bytes, stored_hash):
+                return jsonify({'ok': True, 'username': username})
+        return jsonify({'ok': False}), 401
+    except Exception as e:
+        cur.close()
+        conn.close()
+        return jsonify({'ok': False}), 500
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
