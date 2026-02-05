@@ -2,16 +2,17 @@
 # Servidor Flask para BROKEN TUNES (implementación monolítica)
 from flask import Flask, jsonify, Response, send_from_directory, request, abort
 import mysql.connector
+import os
 import time
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 
 # Configuración de base de datos (entorno local)
 DB_CONFIG = {
-    'host': '127.0.0.1',
-    'user': 'root',
-    'password': '',   # credenciales locales por defecto
-    'database': 'broken_tunes'
+    'host': os.getenv('DB_HOST'),
+    'user': os.getenv('DB_USER'),
+    'password': os.getenv('DB_PASS'),
+    'database': os.getenv('DB_NAME')
 }
 
 def get_db():
