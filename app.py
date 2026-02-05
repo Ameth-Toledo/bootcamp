@@ -29,11 +29,11 @@ def index():
 def api_songs():
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("SELECT id, title, artist_id FROM songs")
+    cur.execute("SELECT id, title, artist FROM songs")
     rows = cur.fetchall()
     result = []
     for r in rows:
-        result.append({'id': r[0], 'title': r[1], 'artist_id': r[2]})
+        result.append({'id': r[0], 'title': r[1], 'artist': r[2]})
     cur.close()
     conn.close()
     return jsonify(result)
@@ -43,7 +43,7 @@ def api_songs():
 def api_songs_backup():
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("SELECT id, original_song_id, title, artist_id, backup_note, backed_up_by, backed_up_at FROM songs_backup ORDER BY backed_up_at DESC")
+    cur.execute("SELECT id, original_song_id, title, artist, backup_note, backed_up_by, backed_up_at FROM songs_backup ORDER BY backed_up_at DESC")
     rows = cur.fetchall()
     out = []
     for r in rows:
@@ -70,7 +70,7 @@ def api_backup_song(song_id):
     cur = conn.cursor()
     # Obtener la canción original
     cur.execute(
-        "SELECT id, title, artist_id, mp3_data FROM songs WHERE id = %s", (song_id,))
+        "SELECT id, title, artist, mp3_data FROM songs WHERE id = %s", (song_id,))
     row = cur.fetchone()
     if not row:
         cur.close()
