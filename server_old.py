@@ -3,14 +3,15 @@
 
 from flask import Flask, send_file, abort
 import mysql.connector
+import os
 
 app = Flask(__name__)
 
 DB = {
-    'host': 'localhost',
-    'user': 'root',
-    'password': '',
-    'database': 'broken_tunes'
+    'host': os.getenv('DB_HOST'),
+    'user': os.getenv('DB_USER'),
+    'password': os.getenv('DB_PASS'),
+    'database': os.getenv('DB_NAME')
 }
 
 def conn():

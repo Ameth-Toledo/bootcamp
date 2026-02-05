@@ -1,8 +1,13 @@
+-- =========================================
+-- DATABASE
+-- =========================================
 DROP DATABASE IF EXISTS broken_tunes;
 CREATE DATABASE broken_tunes;
-
 USE broken_tunes;
 
+-- =========================================
+-- USERS
+-- =========================================
 CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,
   username VARCHAR(100) NOT NULL UNIQUE,
@@ -14,97 +19,51 @@ INSERT INTO users (username, password, user_type) VALUES
 ('admin', '$2b$10$CwTycUXWue0Thq9StjUM0uJ8yZJ6G9YQ8R6F0Fz4x7b7e8ZxQxYlG', 'admin'),
 ('user',  '$2b$10$KIXQk9zQZ9Yp5Y9Jz5v5FeQnF1V4J4YxR3F3D5K8A9J6F2B0Y1mE', 'user');
 
+-- =========================================
+-- ARTISTS
+-- =========================================
 CREATE TABLE artists (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(200) NOT NULL UNIQUE
 );
 
 INSERT INTO artists (name) VALUES
-('broken band'),
-('lazy artist'),
-('neon roads'),
-('minimalista'),
-('lofi beats'),
-('clip band'),
-('drift'),
-('loopers'),
-('encoderz'),
-('echoes'),
-('dj test'),
-('factory'),
-('strange/artist<>'),
-('soloist'),
-('twin'),
-('oldies'),
-('various'),
-('stageband'),
-('artist a & artist b'),
-('composer'),
-('finale'),
-('prelude'),
-('shorts'),
-('sampler'),
-('testlab'),
-('studio'),
-('editor'),
-('field'),
-('qa'),
-('beta'),
-('verbose artist'),
-('punctuated'),
-('brackets'),
-('slasher'),
-('csv band'),
-('whitespace'),
-('WeirdSpacing'),
-('icons'),
-('dupers'),
-('noise'),
-('glitchers'),
-('numbers'),
-('underscore'),
-('artistlower'),
-('artistup'),
-('artistmix'),
-('spacing'),
-('trim'),
+('broken band'), ('lazy artist'), ('neon roads'), ('minimalista'),
+('lofi beats'), ('clip band'), ('drift'), ('loopers'),
+('encoderz'), ('echoes'), ('dj test'), ('factory'),
+('strange/artist<>'), ('soloist'), ('twin'), ('oldies'),
+('various'), ('stageband'), ('artist a & artist b'), ('composer'),
+('finale'), ('prelude'), ('shorts'), ('sampler'),
+('testlab'), ('studio'), ('editor'), ('field'),
+('qa'), ('beta'), ('verbose artist'), ('punctuated'),
+('brackets'), ('slasher'), ('csv band'), ('whitespace'),
+('WeirdSpacing'), ('icons'), ('dupers'), ('noise'),
+('glitchers'), ('numbers'), ('underscore'), ('artistlower'),
+('artistup'), ('artistmix'), ('spacing'), ('trim'),
 ('longartistname_whichisalsoquitelongtotestcolumns'),
-('s'),
-('b'),
-('a'),
-('noartist'),
-('catalog'),
-('repair'),
-('lines'),
-('set'),
-('misc'),
-('alt'),
-('editteam'),
-('mastering'),
-('bloopers'),
-('beeps'),
-('qa end'),
-('edgecase'),
-('sparse'),
-('verbose one'),
-('closingact'),
-('player'),
-('strange'),
-('oddities'),
-('controls'),
-('nulls'),
-('dots'),
-('keys'),
-('hybrid'),
-('the end');
+('s'), ('b'), ('a'), ('noartist'), ('catalog'),
+('repair'), ('lines'), ('set'), ('misc'),
+('alt'), ('editteam'), ('mastering'), ('bloopers'),
+('beeps'), ('qa end'), ('edgecase'), ('sparse'),
+('verbose one'), ('closingact'), ('player'), ('strange'),
+('oddities'), ('controls'), ('nulls'), ('dots'),
+('keys'), ('hybrid'), ('the end');
 
+-- =========================================
+-- SONGS
+-- =========================================
 CREATE TABLE songs (
   id INT AUTO_INCREMENT PRIMARY KEY,
   title VARCHAR(200) NOT NULL,
   artist_id INT NOT NULL,
   mp3_data LONGBLOB NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uk_song_title_artist (title, artist_id)
+  UNIQUE KEY uk_song_title_artist (title, artist_id),
+  CONSTRAINT fk_songs_artist
+    FOREIGN KEY (artist_id)
+    REFERENCES artists(id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE
 );
 
 INSERT INTO songs (title, artist_id, mp3_data) VALUES
@@ -137,26 +96,42 @@ INSERT INTO songs (title, artist_id, mp3_data) VALUES
 ('Base64 Jam', 9, FROM_BASE64('QXVkaW8x')),
 ('Base64 Jam - Live', 9, FROM_BASE64('TGl2ZQ=='));
 
+-- =========================================
+-- SONGS BACKUP
+-- =========================================
 CREATE TABLE songs_backup (
   id INT AUTO_INCREMENT PRIMARY KEY,
   original_song_id INT NOT NULL,
   mp3_data LONGBLOB NOT NULL,
   backup_note VARCHAR(255) NOT NULL DEFAULT 'periodic backup',
   backed_up_by VARCHAR(100) NOT NULL DEFAULT 'system',
-  backed_up_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  backed_up_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_songs_backup_song
+    FOREIGN KEY (original_song_id)
+    REFERENCES songs(id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
 );
 
 INSERT INTO songs_backup (original_song_id, mp3_data, backup_note, backed_up_by)
 SELECT id, mp3_data, 'initial import backup', 'import-script'
 FROM songs;
 
+-- =========================================
+-- FILE INDEX
+-- =========================================
 CREATE TABLE file_index (
   id INT AUTO_INCREMENT PRIMARY KEY,
   song_id INT NOT NULL,
   file_path VARCHAR(500),
   mp3_data LONGBLOB,
   note VARCHAR(255) NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_file_index_song
+    FOREIGN KEY (song_id)
+    REFERENCES songs(id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
 );
 
 INSERT INTO file_index (song_id, file_path, mp3_data, note) VALUES

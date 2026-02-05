@@ -294,7 +294,7 @@
             <div style="color:var(--muted);font-size:13px">Velocidad <span id="speedVal">1.0</span>x</div>
           </div>
           <div style="margin-top:12px;display:flex;align-items:center;gap:12px">
-            <input id="speed" type="range" min="0.5" max="2.0" step="0.1" value="1" oninput="setSpeed(this.value)">
+            <input id="speedSidebar" type="range" min="0.5" max="2.0" step="0.1" value="1" oninput="setSpeed(this.value)">
           </div>
         </div>
       </aside>
@@ -317,7 +317,7 @@
 
     <div class="right">
       <div style="color:var(--muted);font-size:13px">Velocidad</div>
-      <input id="speed" type="range" min="0.5" max="2.0" step="0.1" value="1" oninput="setSpeed(this.value)" aria-label="playback speed">
+      <input id="speedPlayer" type="range" min="0.5" max="2.0" step="0.1" value="1" oninput="setSpeed(this.value)" aria-label="playback speed">
       <div id="speedVal" style="min-width:36px;text-align:right">1.0</div>
     </div>
   </div>
@@ -439,9 +439,11 @@
     }
 
     function setSpeed(v) {
-      // mantener el valor en todas las barras (hay dos inputs con id speed para diseño responsive)
-      const speeds = document.querySelectorAll('#speed');
-      speeds.forEach(s => { s.value = v; });
+      // sincronizar ambos controles de velocidad con IDs únicos
+      const speedSidebar = document.getElementById('speedSidebar');
+      const speedPlayer = document.getElementById('speedPlayer');
+      speedSidebar.value = v;
+      speedPlayer.value = v;
       document.getElementById('speedVal').innerText = parseFloat(v).toFixed(1);
       const audio = document.getElementById('player');
       audio.playbackRate = parseFloat(v);
