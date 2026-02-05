@@ -6,7 +6,9 @@
 import os
 import base64
 import mysql.connector
-import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 DB_CONFIG = {
     'host': os.getenv('DB_HOST'),

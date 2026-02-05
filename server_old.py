@@ -3,7 +3,10 @@
 
 from flask import Flask, send_file, abort
 import mysql.connector
+from dotenv import load_dotenv
 import os
+
+load_dotenv()
 
 app = Flask(__name__)
 
