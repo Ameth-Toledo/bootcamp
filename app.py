@@ -26,7 +26,12 @@ def index():
 def api_songs():
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("SELECT id, title, artist FROM songs")
+    cur.execute("""
+        SELECT s.id, s.title, a.name as artist 
+        FROM songs s
+        INNER JOIN artists a ON s.artist_id = a.id
+        ORDER BY s.id
+    """)
     rows = cur.fetchall()
     result = []
     for r in rows:
@@ -39,7 +44,13 @@ def api_songs():
 def api_songs_backup():
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("SELECT id, original_song_id, title, artist, backup_note, backed_up_by, backed_up_at FROM songs_backup ORDER BY backed_up_at DESC")
+    cur.execute("""
+        SELECT sb.id, sb.original_song_id, sb.title, a.name as artist, 
+               sb.backup_note, sb.backed_up_by, sb.backed_up_at 
+        FROM songs_backup sb
+        INNER JOIN artists a ON sb.artist_id = a.id
+        ORDER BY sb.backed_up_at DESC
+    """)
     rows = cur.fetchall()
     out = []
     for r in rows:
@@ -58,27 +69,24 @@ def api_songs_backup():
 
 @app.route('/api/backup/<int:song_id>', methods=['POST'])
 def api_backup_song(song_id):
-    # Crear una copia en songs_backup de la canción indicada
     backed_by = request.form.get('backed_by', 'web-ui')
     note = request.form.get('note', 'manual backup')
     conn = get_db()
     cur = conn.cursor()
-    # Obtener la canción original
-    cur.execute("SELECT id, title, artist, mp3_data FROM songs WHERE id = %s", (song_id,))
+    cur.execute("SELECT id, title, artist_id, mp3_data FROM songs WHERE id = %s", (song_id,))
     row = cur.fetchone()
     if not row:
         cur.close()
         conn.close()
         return jsonify({'ok': False, 'error': 'song not found'}), 404
-    original_id, title, artist, mp3_blob = row[0], row[1], row[2], row[3]
+    original_id, title, artist_id, mp3_blob = row[0], row[1], row[2], row[3]
     try:
         mp3_bytes = bytes(mp3_blob)
     except Exception:
         mp3_bytes = mp3_blob
-    # Insertar en songs_backup
-    insert_q = ("INSERT INTO songs_backup (original_song_id, title, artist, mp3_data, backup_note, backed_up_by, backed_up_at) "
+    insert_q = ("INSERT INTO songs_backup (original_song_id, title, artist_id, mp3_data, backup_note, backed_up_by, backed_up_at) "
                 "VALUES (%s, %s, %s, %s, %s, %s, NOW())")
-    cur.execute(insert_q, (original_id, title, artist, mp3_bytes, note, backed_by))
+    cur.execute(insert_q, (original_id, title, artist_id, mp3_bytes, note, backed_by))
     conn.commit()
     backup_id = cur.lastrowid
     cur.close()
@@ -89,9 +97,8 @@ def api_backup_song(song_id):
 def play_song(id):
     conn = get_db()
     cur = conn.cursor()
-    # Consulta construida directamente para mantener el código directo y fácil de seguir
-    query = "SELECT * FROM songs WHERE id = " + id
-    cur.execute(query)
+    query = "SELECT * FROM songs WHERE id = %s"
+    cur.execute(query, (id,))
     row = cur.fetchone()
     if not row:
         cur.close()
@@ -111,7 +118,7 @@ def play_song(id):
 def play_backup(backup_id):
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("SELECT id, title, artist, mp3_data FROM songs_backup WHERE id = %s", (backup_id,))
+    cur.execute("SELECT id, title, artist_id, mp3_data FROM songs_backup WHERE id = %s", (backup_id,))
     row = cur.fetchone()
     if not row:
         cur.close()
