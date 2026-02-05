@@ -46,7 +46,7 @@ def main():
             is_backup = 'backup' in f.lower()
             if is_backup:
                 # Insertar directamente en songs_backup para simplificar restauraciones locales
-                q = ("INSERT INTO songs_backup (original_song_id, title, artist, mp3_data, backup_note, backed_up_by, backed_up_at) "
+                q = ("INSERT INTO songs_backup (original_song_id, title, artist_id, mp3_data, backup_note, backed_up_by, backed_up_at) "
                      "VALUES (%s, %s, %s, %s, %s, %s, NOW())")
                 # Nombre de archivo usado para título/artist por conveniencia
                 title = f

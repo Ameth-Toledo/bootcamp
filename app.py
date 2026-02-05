@@ -70,7 +70,7 @@ def api_backup_song(song_id):
     cur = conn.cursor()
     # Obtener la canción original
     cur.execute(
-        "SELECT id, title, artist, mp3_data FROM songs WHERE id = %s", (song_id,))
+        "SELECT id, title, artist_id, mp3_data FROM songs WHERE id = %s", (song_id,))
     row = cur.fetchone()
     if not row:
         cur.close()
