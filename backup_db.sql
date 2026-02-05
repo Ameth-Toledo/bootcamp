@@ -16,8 +16,8 @@ CREATE TABLE users (
 );
 
 INSERT INTO users (username, password, user_type) VALUES
-('admin', '$2b$10$CwTycUXWue0Thq9StjUM0uJ8yZJ6G9YQ8R6F0Fz4x7b7e8ZxQxYlG', 'admin'),
-('user',  '$2b$10$KIXQk9zQZ9Yp5Y9Jz5v5FeQnF1V4J4YxR3F3D5K8A9J6F2B0Y1mE', 'user');
+('admin', '1234', 'admin'),
+('user',  '1234', 'user');
 
 -- =========================================
 -- ARTISTS
