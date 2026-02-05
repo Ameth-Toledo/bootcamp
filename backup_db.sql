@@ -97,11 +97,13 @@ INSERT INTO songs (title, artist_id, mp3_data) VALUES
 ('Base64 Jam - Live', 9, FROM_BASE64('TGl2ZQ=='));
 
 -- =========================================
--- SONGS BACKUP
+-- SONGS BACKUP (CORREGIDO - BUG #12)
 -- =========================================
 CREATE TABLE songs_backup (
   id INT AUTO_INCREMENT PRIMARY KEY,
   original_song_id INT NOT NULL,
+  title VARCHAR(200) NOT NULL,
+  artist_id INT NOT NULL,
   mp3_data LONGBLOB NOT NULL,
   backup_note VARCHAR(255) NOT NULL DEFAULT 'periodic backup',
   backed_up_by VARCHAR(100) NOT NULL DEFAULT 'system',
@@ -110,11 +112,16 @@ CREATE TABLE songs_backup (
     FOREIGN KEY (original_song_id)
     REFERENCES songs(id)
     ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT fk_songs_backup_artist
+    FOREIGN KEY (artist_id)
+    REFERENCES artists(id)
+    ON DELETE RESTRICT
     ON UPDATE CASCADE
 );
 
-INSERT INTO songs_backup (original_song_id, mp3_data, backup_note, backed_up_by)
-SELECT id, mp3_data, 'initial import backup', 'import-script'
+INSERT INTO songs_backup (original_song_id, title, artist_id, mp3_data, backup_note, backed_up_by)
+SELECT id, title, artist_id, mp3_data, 'initial import backup', 'import-script'
 FROM songs;
 
 -- =========================================
