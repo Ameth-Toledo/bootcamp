@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, Response, send_from_directory, request, abort
+from flask import Flask, jsonify, Response, send_from_directory, request, abort, render_template
 import mysql.connector
 import os
 import time
@@ -22,7 +22,7 @@ def get_db():
 
 @app.route('/')
 def index():
-    return send_from_directory('.', 'index.html')
+    return render_template('index.html')
 
 
 @app.route('/api/songs')
