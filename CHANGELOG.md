@@ -48,19 +48,6 @@ Cómo cambiar la versión en el changelog:
 
 ## Historial de cambios
 
-### [v0.1.1] - 2026-01-29 - Fix: Autenticación con bcrypt y SQL Injection
-- **Tipo:** Arreglado  
-- **Detalle:**
-  - **CRÍTICO #13:** Implementación de verificación de contraseñas con bcrypt en lugar de comparación en texto plano.
-    - `/api/login` y `/login`: Consulta SQL obtiene hash por username y valida con `bcrypt.checkpw()`.
-    - Manejo correcto de bytes: `.encode('utf-8')` para contraseña e hash antes de verificación.
-  - **CRÍTICO (no reportado):** Corrección de SQL Injection en `/play/<id>`.
-    - Cambio de concatenación de strings a parametrización segura con tuplas.
-  - Agregado import de `bcrypt`.
-- **Archivos tocados:** `app.py`  
-- **Autor:** Backend
-- **Issue:** #13 + hallazgo adicional de SQL Injection
-
 ### [v1.0.0] - 2026-01-14 - Versión inicial / MVP
 - **Tipo:** Agregado  
 - **Detalle:** app.py (endpoints básicos: /, /api/songs, /play/<id>, /login); UI básica; esquema inicial.  
