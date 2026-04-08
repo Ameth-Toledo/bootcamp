@@ -1,0 +1,20 @@
+# <tipo>(<alcance>): <título corto>
+# 
+# <descripción detallada>
+#
+# Tipos permitidos:
+#   feat     - Nueva funcionalidad
+#   fix      - Corrección de bug
+#   refactor - Reestructuración de código
+#   style    - Cambios de formato (sin afectar lógica)
+#   docs     - Cambios en documentación
+#   test     - Agregar o modificar tests
+#   chore    - Cambios en herramientas o deps
+#   ci       - Cambios en CI/CD
+#
+# Alcances sugeridos: api, ui, db, auth, backup, deploy
+#
+# Ejemplos:
+#   feat(api): agregar endpoint de backups
+#   fix(auth): corregir validación de credenciales
+#   docs(readme): actualizar instrucciones de setup

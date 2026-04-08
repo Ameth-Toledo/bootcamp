@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>BROKEN TUNES</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="logo">
+        <div class="mark">BT</div>
+        <div>
+          <h1>BROKEN TUNES</h1>
+          <div class="subtitle">Tu música local</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="panel">
+        <div class="list-header">
+          <h3>Tu Biblioteca</h3>
+          <small>Listado de canciones</small>
+        </div>
+        <div id="songs">Cargando...</div>
+      </section>
+
+      <aside class="right-col">
+        <div class="panel">
+          <div class="list-header">
+            <h3>Backups</h3>
+            <small>Copias guardadas</small>
+          </div>
+          <div id="backups">Cargando backups...</div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <div>
+              <strong>Control de reproducción</strong><br>
+              <small style="color:var(--muted)">Ajusta velocidad</small>
+            </div>
+            <div style="color:var(--muted); font-size:13px">
+              Velocidad <span id="speedVal">1.0</span>x
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <input id="speed" type="range" min="0.5" max="2.0" step="0.1" value="1" aria-label="velocidad de reproducción">
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Player fijo -->
+  <div class="player-bar" role="region" aria-label="controles de reproducción">
+    <div class="left">
+      <div class="art" id="now-art">♪</div>
+      <div class="track-info">
+        <div id="now-title">Nada reproduciéndose</div>
+        <div id="now-artist" style="color:var(--muted); font-size:12px">—</div>
+      </div>
+    </div>
+
+    <div class="center">
+      <audio id="player" controls style="width:520px; max-width:60vw"></audio>
+    </div>
+  </div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
