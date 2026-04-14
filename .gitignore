@@ -1,2 +1,60 @@
+# ── Entornos virtuales ──────────────────────────────────────
 .env
-/venv
+.env.*
+venv/
+.venv/
+env/
+
+# ── Python ──────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ── Archivos comprimidos ─────────────────────────────────────
+*.zip
+*.tar.gz
+*.rar
+*.7z
+*.gz
+*.tgz
+
+# ── Reportes / métricas generados ───────────────────────────
+reporte_metricas.json
+reporte_temp.html
+reporte.md
+REPORTE.pdf
+evidence_output/
+
+# ── Claves y certificados ────────────────────────────────────
+privada.pem
+*.pem
+*.key
+*.p12
+EQUIPO.CLAVE.pub
+MANIFEST
+MANIFEST_FIRMADO
+
+# ── Uploads / datos binarios ─────────────────────────────────
+uploads/
+
+# ── Docker (stack de observabilidad local) ───────────────────
+docker-compose.yml
+Dockerfile
+prometheus.yml
+grafana/
+
+# ── IDEs y sistema operativo ─────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db

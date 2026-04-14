@@ -1,17 +1,18 @@
-from flask import Flask, jsonify, Response, send_from_directory, request, abort
+from flask import Flask, jsonify, Response, request, abort, render_template, make_response
 import mysql.connector
 import os
 import time
-import bcrypt
-
+import bcrypt  
 app = Flask(__name__, static_folder='.', static_url_path='')
 
-
+# ---------------------------------------------------------------------------
+# Database helpers
+# ---------------------------------------------------------------------------
 DB_CONFIG = {
     'host': os.getenv('DB_HOST'),
     'user': os.getenv('DB_USER'),
     'password': os.getenv('DB_PASS'),
-    'database': os.getenv('DB_NAME')
+    'database': os.getenv('DB_NAME'),
 }
 
 
@@ -22,7 +23,7 @@ def get_db():
 
 @app.route('/')
 def index():
-    return send_from_directory('.', 'index.html')
+    return render_template('index.html')
 
 
 @app.route('/api/songs')
@@ -93,27 +94,35 @@ def api_backup_song(song_id):
     return jsonify({'ok': True, 'backup_id': backup_id})
 
 
-@app.route('/play/<id>')
-def play_song(id):
+@app.route('/play/<int:song_id>')
+def play_song(song_id):
+    t_start = time.perf_counter()
     conn = get_db()
     cur = conn.cursor()
-    # Consulta construida directamente para mantener el código directo y fácil de seguir
-    query = "SELECT * FROM songs WHERE id = " + id
-    cur.execute(query)
+    # Parameterised query — no string concatenation; prevents SQL injection
+    cur.execute("SELECT id, title, mp3_data FROM songs WHERE id = %s", (song_id,))
     row = cur.fetchone()
     if not row:
         cur.close()
         conn.close()
         abort(404)
-    mp3_blob = row[3]
     try:
-        data = bytes(mp3_blob)
+        data = bytes(row[2])
     except Exception:
-        data = mp3_blob
+        data = row[2]
     cur.close()
     conn.close()
-    return Response(data, mimetype='audio/mpeg',
-                    headers={"Content-Disposition": "inline; filename=\"%s.mp3\"" % row[1]})
+
+    elapsed = time.perf_counter() - t_start
+
+    resp = make_response(data)
+    resp.headers['Content-Type'] = 'audio/mpeg'
+    resp.headers['Content-Disposition'] = f'inline; filename="{row[1]}.mp3"'
+    resp.headers['Content-Length'] = len(data)
+    # Allow clients to cache the audio for 1 hour — avoids redundant DB round-trips
+    resp.headers['Cache-Control'] = 'public, max-age=3600'
+    resp.headers['X-Delivery-Time-Ms'] = f'{elapsed * 1000:.2f}'
+    return resp
 
 
 @app.route('/play_backup/<int:backup_id>')
@@ -134,7 +143,115 @@ def play_backup(backup_id):
     cur.close()
     conn.close()
     return Response(data, mimetype='audio/mpeg',
-                    headers={"Content-Disposition": "inline; filename=\"%s_backup.mp3\"" % row[1]})
+                    headers={"Content-Disposition": f'inline; filename="{row[1]}_backup.mp3"'})
+
+
+# ---------------------------------------------------------------------------
+# Playlist routes
+# ---------------------------------------------------------------------------
+
+@app.route('/api/playlists', methods=['GET'])
+def api_get_playlists():
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT id, name, created_by, created_at FROM playlists ORDER BY created_at DESC")
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
+    return jsonify([{
+        'id': r[0],
+        'name': r[1],
+        'created_by': r[2],
+        'created_at': r[3].isoformat() if hasattr(r[3], 'isoformat') else r[3],
+    } for r in rows])
+
+
+@app.route('/api/playlists', methods=['POST'])
+def api_create_playlist():
+    data = request.get_json(silent=True) or {}
+    name = (data.get('name') or '').strip()
+    created_by = (data.get('created_by') or 'guest').strip()
+    if not name:
+        return jsonify({'ok': False, 'error': 'name is required'}), 400
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute(
+        "INSERT INTO playlists (name, created_by, created_at) VALUES (%s, %s, NOW())",
+        (name, created_by),
+    )
+    conn.commit()
+    pl_id = cur.lastrowid
+    cur.close()
+    conn.close()
+    return jsonify({'ok': True, 'id': pl_id}), 201
+
+
+@app.route('/api/playlists/<int:pl_id>', methods=['DELETE'])
+def api_delete_playlist(pl_id):
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM playlists WHERE id = %s", (pl_id,))
+    conn.commit()
+    cur.close()
+    conn.close()
+    return jsonify({'ok': True})
+
+
+@app.route('/api/playlists/<int:pl_id>/songs', methods=['GET'])
+def api_get_playlist_songs(pl_id):
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT ps.position, s.id, s.title, s.artist_id "
+        "FROM playlist_songs ps JOIN songs s ON ps.song_id = s.id "
+        "WHERE ps.playlist_id = %s ORDER BY ps.position",
+        (pl_id,),
+    )
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
+    return jsonify([
+        {'position': r[0], 'id': r[1], 'title': r[2], 'artist_id': r[3]}
+        for r in rows
+    ])
+
+
+@app.route('/api/playlists/<int:pl_id>/songs', methods=['POST'])
+def api_add_song_to_playlist(pl_id):
+    data = request.get_json(silent=True) or {}
+    song_id = data.get('song_id')
+    if not song_id:
+        return jsonify({'ok': False, 'error': 'song_id is required'}), 400
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT COALESCE(MAX(position), 0) FROM playlist_songs WHERE playlist_id = %s",
+        (pl_id,),
+    )
+    next_pos = cur.fetchone()[0] + 1
+    cur.execute(
+        "INSERT INTO playlist_songs (playlist_id, song_id, position) VALUES (%s, %s, %s)",
+        (pl_id, song_id, next_pos),
+    )
+    conn.commit()
+    cur.close()
+    conn.close()
+    return jsonify({'ok': True, 'position': next_pos}), 201
+
+
+@app.route('/api/playlists/<int:pl_id>/songs/<int:song_id>', methods=['DELETE'])
+def api_remove_song_from_playlist(pl_id, song_id):
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute(
+        "DELETE FROM playlist_songs WHERE playlist_id = %s AND song_id = %s",
+        (pl_id, song_id),
+    )
+    conn.commit()
+    cur.close()
+    conn.close()
+    return jsonify({'ok': True})
 
 
 @app.route('/api/login', methods=['POST'])
@@ -168,8 +285,9 @@ def api_login():
 
 @app.route('/login', methods=['POST'])
 def login():
-    username = request.form.get('username', '').strip()
-    password = request.form.get('password', '').strip()
+    _json = request.get_json(silent=True) or {}
+    username = (request.form.get('username') or _json.get('u') or _json.get('username') or '').strip()
+    password = (request.form.get('password') or _json.get('p') or _json.get('password') or '').strip()
     conn = get_db()
     cur = conn.cursor()
     try:
