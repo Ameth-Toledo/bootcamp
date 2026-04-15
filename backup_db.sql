@@ -154,3 +154,40 @@ CREATE TABLE file_index (
 INSERT INTO file_index (song_id, file_path, mp3_data, note) VALUES
 (1, '/uploads/test_song.mp3', NULL, 'stored on filesystem'),
 (2, NULL, FROM_BASE64('U29tZUF1ZGlvSW5JbmRleA=='), 'stored directly in index');
+
+-- =========================================
+-- PLAYLISTS
+-- =========================================
+CREATE TABLE playlists (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(200) NOT NULL,
+  created_by VARCHAR(100) NOT NULL DEFAULT 'guest',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE playlist_songs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  playlist_id INT NOT NULL,
+  song_id INT NOT NULL,
+  position INT NOT NULL DEFAULT 1,
+  CONSTRAINT fk_pl_songs_playlist
+    FOREIGN KEY (playlist_id)
+    REFERENCES playlists(id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT fk_pl_songs_song
+    FOREIGN KEY (song_id)
+    REFERENCES songs(id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  UNIQUE KEY uk_pl_song (playlist_id, song_id)
+);
+
+INSERT INTO playlists (name, created_by) VALUES
+('Mis Favoritas', 'admin'),
+('Chill Mix',     'user');
+
+INSERT INTO playlist_songs (playlist_id, song_id, position) VALUES
+(1, 1, 1),
+(1, 3, 2),
+(2, 2, 1);
