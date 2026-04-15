@@ -1,61 +1,95 @@
-# BROKEN TUNES - DOCUMENTACIÓN SIMPLE
+# BROKEN TUNES
 
-## 1. Contexto del Negocio
-**Cliente:** Bar "El Sótano"  
-**Necesidad:** Rockola digital para uso interno, que funcione en la máquina del bar.  
-**Restricciones clave:**
-- Offline: debe sonar sin Internet.
-- Portabilidad: poder moverlo entre PCs con pocos archivos.
-- Interfaz táctil y control de velocidad (pedido del DJ).
+Rockola digital para uso interno del bar "El Sótano".  
+Funciona offline, corre en la máquina del local.
 
 ---
 
-## 2. Solución (resumen rápido)
-- Backend: Python
+## Stack
+
+- Backend: Python + Flask
 - Base de datos: MySQL
-- Web: HTML + JS
-- MP3s pueden almacenarse en la base de datos para simplificar mover el sistema.
-
-Equipo (roles):
-- Frontend — interfaz y estilos.
-- Backend — API y base de datos.
-- Documentación — instrucciones y notas.
+- Frontend: HTML + JS vanilla
 
 ---
 
-## 3. Cómo ejecutar el proyecto
-1. Poner los archivos del proyecto en la máquina que será la rockola.
-2. Importar el SQL (archivo `backup_db.sql`) con la herramienta que prefieras.
-3. Asegurarte de tener Python 3 y ejecutar algo como `pip install flask mysql-connector-python`.
-4. Ejecutar el servidor: `python app.py`.
-5. Abrir en el navegador la dirección `http://localhost:5000` desde la tablet/PC del bar.
-
-Si algo no funciona, revisar la base de datos, las dependencias y si la app puede escuchar la base de datos. Hay varias formas de arreglarlo; prueba y error suele servir.
-
-Credenciales por defecto (demo):
-- Usuario: `admin`
-- Password: `1234`
-
----
-
-## 4. Añadir canciones (manera sencilla)
-- Convertir mp3 a base64 y poner el archivo en la carpeta `uploads/`, luego ejecutar el script `upload_to_db.py`.
-- También puedes insertar directam. con SQL usando `FROM_BASE64(...)` si sabes hacerlo.
-- Si el nombre del archivo contiene `backup`, el uploader lo mete en la tabla de backups.
+## Estructura
+```
+src/
+├── __init__.py       # Factory y registro de rutas
+├── config.py         # Variables de entorno centralizadas
+├── models/           # Entidades (Song, Artist, User)
+├── repositories/     # Acceso a MySQL
+├── routes/           # Endpoints HTTP
+├── services/         # Lógica de negocio
+└── static/           # index.html, JS, CSS
+main.py               # Entry point
+upload_to_db.py       # CLI para subir canciones desde uploads/
+backup_db.sql         # Dump de la base de datos
+uploads/              # Archivos .mp3 y .b64 pendientes de subir
+```
 
 ---
 
-## 5. Uso básico
-- Abrir la UI, elegir una canción y presionar "Play".
-- Ajustar la velocidad con el control en pantalla.
-- Para hacer copia rápida de una canción, usar "Backup" en la UI.
+## Requisitos
+
+- Python 3.10+
+- MySQL corriendo localmente
+```bash
+pip install -r requirements.txt
+```
 
 ---
 
-## 6. Archivos importantes
-- `backup_db.sql` — base de datos y datos de ejemplo.
-- `app.py` — servidor principal.
-- `index.html` — interfaz.
-- `upload_to_db.py` — script para subir desde `uploads/`.
+## Configuración
+
+Crea un archivo `.env` en la raíz:
+```env
+DB_HOST=localhost
+DB_USER=root
+DB_PASS=
+DB_NAME=broken_tunes
+FLASK_ENV=development
+FLASK_PORT=5000
+```
 
 ---
+
+## Ejecutar
+```bash
+# 1. Importar la base de datos
+mysql -u root -p broken_tunes < backup_db.sql
+
+# 2. Levantar el servidor
+python main.py
+```
+
+Abrir `http://localhost:5000` en el navegador del bar.
+
+Credenciales demo: `admin` / `1234`
+
+---
+
+## Añadir canciones
+
+Colocar archivos `.mp3` o `.b64` en `uploads/` con el formato:
+```
+Artista - Título.mp3
+```
+
+Luego ejecutar:
+```bash
+python upload_to_db.py
+```
+
+Los archivos `.b64` se decodifican automáticamente antes de insertarse.
+
+---
+
+## Equipo
+
+| Rol | Responsabilidad |
+|---|---|
+| Frontend | Interfaz y estilos |
+| Backend | API y base de datos |
+| Documentación | Instrucciones y notas |
